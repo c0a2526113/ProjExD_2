@@ -5,7 +5,6 @@ import random
 import time
 import pygame as pg
 
-
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
     pg.K_UP: (0, -5),
@@ -14,7 +13,6 @@ DELTA = {
     pg.K_RIGHT: (+5, 0)
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
@@ -26,7 +24,6 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
         tate = False
     return yoko, tate
-
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     """
@@ -48,7 +45,6 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     }
     return kk_dict
 
-
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
     爆弾の画像リストと加速度のリストを返す関数
@@ -62,7 +58,6 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
 
     bb_accs = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
-
 
 def gameover(screen: pg.Surface) -> None:
     """
@@ -81,7 +76,6 @@ def gameover(screen: pg.Surface) -> None:
     screen.blit(black_surf, [0, 0])
     pg.display.update()
     time.sleep(5)
-
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -152,7 +146,6 @@ def main():
         pg.display.update()
         tmr += 1
         clock.tick(50)
-
 
 if __name__ == "__main__":
     pg.init()
