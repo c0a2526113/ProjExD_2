@@ -1,3 +1,4 @@
+
 import os
 import sys
 import random
@@ -14,6 +15,7 @@ DELTA = {
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
     画面内か画面外かを判定する関数
@@ -25,6 +27,7 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
+
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     """
     移動量に対応したこうかとん画像の辞書を返す関数
@@ -33,17 +36,33 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     kk_img = pg.transform.rotozoom(kk_img, 0, 0.9)
 
     kk_dict = {
-    (0, 0): kk_img,
-    (0, -5): pg.transform.rotozoom(kk_img, -90, 1.0),
-    (+5, 0): pg.transform.flip(kk_img, True, False),
-    (+5, -5): pg.transform.rotozoom(pg.transform.flip(kk_img, True, False), 45, 1.0),
-    (0, +5): pg.transform.rotozoom(kk_img, 90, 1.0),
-    (-5, 0): kk_img,
-    (-5, -5): pg.transform.rotozoom(kk_img, -45, 1.0),
-    (+5, +5): pg.transform.rotozoom(pg.transform.flip(kk_img, True, False), -45, 1.0),
-    (-5, +5): pg.transform.rotozoom(kk_img, 45, 1.0)
-}
+        (0, 0): kk_img,
+        (0, -5): pg.transform.rotozoom(kk_img, -90, 1.0),
+        (+5, 0): pg.transform.flip(kk_img, True, False),
+        (+5, -5): pg.transform.rotozoom(pg.transform.flip(kk_img, True, False), 45, 1.0),
+        (0, +5): pg.transform.rotozoom(kk_img, 90, 1.0),
+        (-5, 0): kk_img,
+        (-5, -5): pg.transform.rotozoom(kk_img, -45, 1.0),
+        (+5, +5): pg.transform.rotozoom(pg.transform.flip(kk_img, True, False), -45, 1.0),
+        (-5, +5): pg.transform.rotozoom(kk_img, 45, 1.0)
+    }
     return kk_dict
+
+
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    爆弾の画像リストと加速度のリストを返す関数
+    """
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+
+    bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
+
 
 def gameover(screen: pg.Surface) -> None:
     """
@@ -63,33 +82,53 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
-    bg_img = pg.image.load("fig/pg_bg.jpg")    
+    bg_img = pg.image.load("fig/pg_bg.jpg")
     kk_imgs = get_kk_imgs()
     kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
-    bb_img = pg.Surface((20, 20))
-    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)
-    bb_img.set_colorkey((0, 0, 0))
+
+    bb_imgs, bb_accs = init_bb_imgs()
+    bb_img = bb_imgs[0]
     bb_rct = bb_img.get_rect()
     bb_rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)
+
     vx = +5
     vy = +5
     clock = pg.time.Clock()
     tmr = 0
+
     while True:
         for event in pg.event.get():
-            if event.type == pg.QUIT: 
+            if event.type == pg.QUIT:
                 return
+
         screen.blit(bg_img, [0, 0])
-        bb_rct.move_ip(vx, vy)
+
+        idx = min(tmr//500, 9)
+        avx = vx * bb_accs[idx]
+        avy = vy * bb_accs[idx]
+        bb_img = bb_imgs[idx]
+
+        bb_center = bb_rct.center
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+        bb_rct.center = bb_center
+
+        bb_rct.move_ip(avx, avy)
+
         if check_bound(bb_rct)[0] == False:
             vx *= -1
+            bb_rct.move_ip(-avx, 0)
+
         if check_bound(bb_rct)[1] == False:
             vy *= -1
+            bb_rct.move_ip(0, -avy)
+
         screen.blit(bb_img, bb_rct)
 
         key_lst = pg.key.get_pressed()
@@ -98,13 +137,17 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
+
         kk_img = kk_imgs[tuple(sum_mv)]
         kk_rct.move_ip(sum_mv)
+
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
+
         if kk_rct.colliderect(bb_rct):
             gameover(screen)
             return
+
         screen.blit(kk_img, kk_rct)
         pg.display.update()
         tmr += 1
