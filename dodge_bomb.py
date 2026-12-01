@@ -48,9 +48,9 @@ def main():
         bb_rct.move_ip(vx, vy)
         if check_bound(bb_rct)[0] == False:
             vx *= -1
-            if check_bound(bb_rct)[1] == False:
+        if check_bound(bb_rct)[1] == False:
                 vy *= -1
-        screen.blit(bb_img, bb_rct) 
+        screen.blit(bb_img, bb_rct)
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
@@ -61,6 +61,8 @@ def main():
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
+        if kk_rct.colliderect(bb_rct):
+            return
         screen.blit(kk_img, kk_rct)
         pg.display.update()
         tmr += 1
