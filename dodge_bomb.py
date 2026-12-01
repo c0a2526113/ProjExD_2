@@ -1,6 +1,7 @@
 import os
 import sys
 import random
+import time
 import pygame as pg
 
 
@@ -23,6 +24,24 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
         tate = False
     return yoko, tate
+
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー画面を表示する関数
+    """
+    black_surf = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(black_surf, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
+    black_surf.set_alpha(150)
+    font = pg.font.Font(None, 80)
+    txt = font.render("Game Over", True, (255, 255, 255))
+    black_surf.blit(txt, [WIDTH//2 - 150, HEIGHT//2 - 100])
+    kk_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    kk_rct = kk_img.get_rect()
+    kk_rct.center = WIDTH//2, HEIGHT//2 + 100
+    black_surf.blit(kk_img, kk_rct)
+    screen.blit(black_surf, [0, 0])
+    pg.display.update()
+    time.sleep(5)
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -49,7 +68,7 @@ def main():
         if check_bound(bb_rct)[0] == False:
             vx *= -1
         if check_bound(bb_rct)[1] == False:
-                vy *= -1
+            vy *= -1
         screen.blit(bb_img, bb_rct)
 
         key_lst = pg.key.get_pressed()
@@ -62,6 +81,7 @@ def main():
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         if kk_rct.colliderect(bb_rct):
+            gameover(screen)
             return
         screen.blit(kk_img, kk_rct)
         pg.display.update()
